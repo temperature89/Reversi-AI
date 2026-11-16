@@ -25,8 +25,8 @@ public class MyAI extends AI {
 
     // 局面boardを評価する．
     protected int evaluate(Board board) {
-//        return board.getCount(color);
-    	return board.enumerateLegalLocations().size();
+        return board.getCount(color);
+//    	return board.enumerateLegalLocations().size();
     }
 
     // 葉の局面boardを評価する．
@@ -116,6 +116,18 @@ public class MyAI extends AI {
     // 局面boardに対する手を計算し，石を置くマスの座標を返す．
     @Override
     public Location compute(Board board) {
+        var locs = new ArrayList<Location>();
+        for (var y = 0; y < 8; y += 7) {
+            for (var x = 0; x < 8; x += 7) {
+                var l = new Location(x, y);
+                if (board.isLegal(l)) {
+                    locs.add(l);
+                }
+            }
+        }
+        if (locs.size() > 0) {
+            return locs.get(random.nextInt(locs.size()));
+        }
         result = null;
         maximize(board, depthLimit);
         return result;
