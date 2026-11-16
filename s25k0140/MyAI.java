@@ -11,7 +11,7 @@ import j2.review02.Location;
 // 課題で作成するリバーシAI
 public class MyAI extends AI {
 
-	protected final int depthLimit = 6; // 探索の深さ制限
+	protected final int depthLimit = 9; // 探索の深さ制限
     protected final Random random; // 乱数生成器
     protected Location result; // 計算結果
 	
@@ -48,7 +48,7 @@ public class MyAI extends AI {
 
     // 評価値を最小化する．
     // 引数として局面board，残りの深さremainingDepthを受け取る．
-    protected int minimize(Board board, int remainingDepth) {
+    protected int minimize(Board board, int remainingDepth, int alpha, int beta) {
         if (remainingDepth == 0) {
             return evaluate(board);
         }
@@ -57,7 +57,7 @@ public class MyAI extends AI {
         if (locs.size() == 0) {
             board.pass();
             var score = board.isLegal() ?
-                maximize(board, remainingDepth - 1) :
+                maximize(board, remainingDepth - 1, alpha, beta) :
                 evaluateEnd(board, remainingDepth);
             board.undo();
             return score;
@@ -65,7 +65,7 @@ public class MyAI extends AI {
         var min = Integer.MAX_VALUE;
         for (var i = 0; i < locs.size(); i++) {
             board.put(locs.get(i));
-            var score = maximize(board, remainingDepth - 1);
+            var score = maximize(board, remainingDepth - 1, alpha, beta);
             board.undo();
             if (score < min) {
                 min = score;
@@ -74,13 +74,15 @@ public class MyAI extends AI {
                     getTime() > 0.95 * TIME_LIMIT) {
                 break;
             }
+            beta = Math.min(beta, min);
+            if (alpha >= beta) break;
         }
         return min;
     }
 
     // 評価値を最大化する．
     // 引数として局面board，残りの深さremainingDepthを受け取る．
-    protected int maximize(Board board, int remainingDepth) {
+    protected int maximize(Board board, int remainingDepth, int alpha, int beta) {
         if (remainingDepth == 0) {
             return evaluate(board);
         }
@@ -89,7 +91,7 @@ public class MyAI extends AI {
         if (locs.size() == 0) {
             board.pass();
             var score = board.isLegal() ?
-                minimize(board, remainingDepth - 1) :
+                minimize(board, remainingDepth - 1, alpha, beta) :
                 evaluateEnd(board, remainingDepth);
             board.undo();
             return score;
@@ -97,7 +99,7 @@ public class MyAI extends AI {
         var max = Integer.MIN_VALUE;
         for (var i = 0; i < locs.size(); i++) {
             board.put(locs.get(i));
-            var score = minimize(board, remainingDepth - 1);
+            var score = minimize(board, remainingDepth - 1, alpha, beta);
             board.undo();
             if (score > max) {
                 max = score;
@@ -105,6 +107,8 @@ public class MyAI extends AI {
                     result = locs.get(i);
                 }
             }
+            alpha = Math.max(alpha, max);
+            if (alpha >= beta) break;
             if (timeLimitedFlag && remainingDepth >= 4 &&
                     getTime() > 0.95 * TIME_LIMIT) {
                 break;
@@ -116,6 +120,7 @@ public class MyAI extends AI {
     // 局面boardに対する手を計算し，石を置くマスの座標を返す．
     @Override
     public Location compute(Board board) {
+    	// 角を優先で取る
         var locs = new ArrayList<Location>();
         for (var y = 0; y < 8; y += 7) {
             for (var x = 0; x < 8; x += 7) {
@@ -129,7 +134,7 @@ public class MyAI extends AI {
             return locs.get(random.nextInt(locs.size()));
         }
         result = null;
-        maximize(board, depthLimit);
+        maximize(board, depthLimit, Integer.MIN_VALUE, Integer.MAX_VALUE);
         return result;
     }
 
