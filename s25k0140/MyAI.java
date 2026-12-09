@@ -11,22 +11,33 @@ import j2.review02.Location;
 // 課題で作成するリバーシAI
 public class MyAI extends AI {
 
-	protected final int depthLimit = 9; // 探索の深さ制限
     protected final Random random; // 乱数生成器
     protected Location result; // 計算結果
+    protected boolean searchCompleted; // 現在の反復探索が完了したか
+    protected int searchDepth; // 現在反復中の探索深さ
 	
     // 色colorのプレイヤーのリバーシAIを生成する．
     // timeLimitedFlagがtrueの場合，時間制限が設定されている．
-    // 追加の引数として探索の深さ制限depthLimitを受け取る．
     public MyAI(int color, boolean timeLimitedFlag) {
         super(color, timeLimitedFlag);
         random = new Random();
     }
+    
+    // 石を打てるマスの数を数える
+    protected int countLegalLocations(Board board) {
+    	int count = 0;
+    	for (var y = 0; y < 8; y++) {
+    		for (var x = 0; x < 8; x++) {
+    			if (board.isLegal(x,y)) count++;
+    		}
+    	}
+    	return count;
+    }
 
     // 局面boardを評価する．
     protected int evaluate(Board board) {
-        return board.getCount(color);
-//    	return board.enumerateLegalLocations().size();
+//        return board.getCount(color);
+    	return countLegalLocations(board);
     }
 
     // 葉の局面boardを評価する．
@@ -34,7 +45,20 @@ public class MyAI extends AI {
     protected int evaluateEnd(Board board, int remainingDepth) {
         var c = board.getCount(color);
         var d = c - board.getCount(Board.flip(color));
-        return d > 0 ? c + 1000 * remainingDepth : c - 1000 * remainingDepth;
+//        return d > 0 ? c + 1000 * remainingDepth : c - 1000 * remainingDepth;
+        if (d > 0) {
+            return 1000000 + d * 100 + remainingDepth;
+        } else if (d < 0) {
+            return -1000000 + d * 100 - remainingDepth;
+        } else {
+            return 0;
+        }
+    }
+    
+    // 制限時間の余裕を確保しながら探索を打ち切る
+    protected boolean isTimeExpired() {
+        return timeLimitedFlag &&
+                getTime() > 0.95 * TIME_LIMIT;
     }
 
     // マスのリストlocationsの要素をランダムに並べ替える．
@@ -70,8 +94,8 @@ public class MyAI extends AI {
             if (score < min) {
                 min = score;
             }
-            if (timeLimitedFlag && remainingDepth >= 4 &&
-                    getTime() > 0.95 * TIME_LIMIT) {
+            if (isTimeExpired()) {
+                searchCompleted = false;
                 break;
             }
             beta = Math.min(beta, min);
@@ -103,16 +127,16 @@ public class MyAI extends AI {
             board.undo();
             if (score > max) {
                 max = score;
-                if (remainingDepth == depthLimit) {
+                if (remainingDepth == searchDepth) {
                     result = locs.get(i);
                 }
             }
-            alpha = Math.max(alpha, max);
-            if (alpha >= beta) break;
-            if (timeLimitedFlag && remainingDepth >= 4 &&
-                    getTime() > 0.95 * TIME_LIMIT) {
+            if (isTimeExpired()) {
+                searchCompleted = false;
                 break;
             }
+            alpha = Math.max(alpha, max);
+            if (alpha >= beta) break;
         }
         return max;
     }
@@ -134,7 +158,27 @@ public class MyAI extends AI {
             return locs.get(random.nextInt(locs.size()));
         }
         result = null;
-        maximize(board, depthLimit, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        var rootLocations = board.enumerateLegalLocations();
+        if (rootLocations.size() > 0) {
+            result = rootLocations.get(0);
+        }
+//        最大64手までの探索をInterective Deepingする
+        for (int depth = 1; depth <= 64; depth++) {
+            if (isTimeExpired()) {
+                break;
+            }
+            Location previousResult = result;
+            searchDepth = depth;
+            searchCompleted = true;
+            maximize(board, depth,
+                    Integer.MIN_VALUE, Integer.MAX_VALUE);
+
+            // 完了した探索の結果だけを採用する
+            if (!searchCompleted) {
+                result = previousResult;
+                break;
+            }
+        }
         return result;
     }
 
