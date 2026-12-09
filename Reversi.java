@@ -4,8 +4,6 @@ import java.lang.management.ManagementFactory;
 
 import javax.swing.JOptionPane;
 
-import j2.review02.s25k0140.MyAI;
-import j2.review02.s25k0140.MyAI2;
 import processing.core.PApplet;
 import processing.core.PVector;
 
@@ -54,7 +52,6 @@ public class Reversi extends PApplet {
         "PieceMinimaxAI(4)",  // 5
         "PieceMinimaxAI(6)",  // 6
         "MyAI" ,               // 7
-        "MyAI2"
     };
 
     public static final int SCREEN_SIZE = 500; // 画面サイズ
@@ -96,9 +93,6 @@ public class Reversi extends PApplet {
                 break;
             case 7:
                 ai = new MyAI(color, timeLimitedFlag); // 引数を変えないこと
-                break;
-            case 8:
-                ai = new MyAI2(color, timeLimitedFlag); // 引数を変えないこと
                 break;
         }
         return ai;

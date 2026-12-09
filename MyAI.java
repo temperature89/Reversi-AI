@@ -1,12 +1,8 @@
 // BEGIN
-package j2.review02.s25k0140;
+package j2.review02;
 
 import java.util.ArrayList;
 import java.util.Random;
-
-import j2.review02.AI;
-import j2.review02.Board;
-import j2.review02.Location;
 
 // 課題で作成するリバーシAI
 public class MyAI extends AI {
