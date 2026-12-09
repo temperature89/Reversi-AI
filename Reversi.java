@@ -156,9 +156,8 @@ public class Reversi extends PApplet {
     }
 
     // AIスレッドを終了する．
-    @SuppressWarnings("deprecation")
     private void killAIThread() {
-        aiThread.stop();
+        aiThread.interrupt();
         aiThread = null;
     }
 

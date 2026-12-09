@@ -84,6 +84,10 @@ public class MyAI extends AI {
         }
         var min = Integer.MAX_VALUE;
         for (var i = 0; i < locs.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) {
+                searchCompleted = false;
+                break;
+            }
             board.put(locs.get(i));
             var score = maximize(board, remainingDepth - 1, alpha, beta);
             board.undo();
@@ -118,6 +122,10 @@ public class MyAI extends AI {
         }
         var max = Integer.MIN_VALUE;
         for (var i = 0; i < locs.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) {
+                searchCompleted = false;
+                break;
+            }
             board.put(locs.get(i));
             var score = minimize(board, remainingDepth - 1, alpha, beta);
             board.undo();

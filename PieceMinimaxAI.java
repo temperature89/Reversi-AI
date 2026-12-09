@@ -59,6 +59,9 @@ public class PieceMinimaxAI extends AI {
         }
         var min = Integer.MAX_VALUE;
         for (var i = 0; i < locs.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) {
+                break;
+            }
             board.put(locs.get(i));
             var score = maximize(board, remainingDepth - 1);
             board.undo();
@@ -91,6 +94,9 @@ public class PieceMinimaxAI extends AI {
         }
         var max = Integer.MIN_VALUE;
         for (var i = 0; i < locs.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) {
+                break;
+            }
             board.put(locs.get(i));
             var score = minimize(board, remainingDepth - 1);
             board.undo();
